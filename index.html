@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151a22">
+<title>취향 각도기</title>
+<meta name="description" content="거리로는 C, 각도로는 B? — 내적과 직교: 내적·길이·거리, 코사인 유사도, 직교와 피타고라스, 직교 보공간, 그람 슈미트, 정규 직교 기저와 Q, 직교 투영, 최소제곱법을 손으로 체험하는 앱">
+<style>
+:root{--bg:#151a22;--card:#1c232e;--card2:#25303d;--fg:#eff3f8;--mut:#a3b0c2;--line:#33425a;
+--a:#7cc4ff;--b:#ff9b5c;--ok:#6fdc9a;--bad:#ff7d7d;--gold:#ffd166;--pur:#b79cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;line-height:1.55}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.2rem;margin:6px 0}
+h1 small{display:block;font-size:.76rem;color:var(--mut);font-weight:400}
+.tabs{display:flex;gap:5px;margin:10px 0}
+.tabs button{flex:1;padding:9px 2px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;font-size:.82rem;font-weight:600}
+.tabs button.on{background:#24406e;color:#fff;border-color:var(--a)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+h2{font-size:1rem;margin:2px 0 8px}
+.note{font-size:.86rem;color:var(--mut);margin:8px 0 0}
+.note b{color:var(--fg)}
+.btn{padding:11px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#2f6fd0,#7cc4ff);color:#fff;font-weight:800;font-size:.95rem;flex:1}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--fg);font-weight:700}
+.btn.sm{flex:none;padding:7px 11px;font-size:.82rem}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row+.row{margin-top:8px}
+.pill{padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.84rem}
+.pill.on{border-color:var(--gold);background:#4a3e1a;color:#fff}
+.lbl{font-size:.8rem;color:var(--mut)}
+canvas{display:block;width:100%;border-radius:12px;background:#10141b;margin-top:8px;touch-action:none}
+.say{background:#16304c;border-left:3px solid var(--a);border-radius:8px;padding:9px 11px;font-size:.92rem;margin-top:10px}
+.say b{color:#fff}
+.say.q{border-left-color:var(--b);background:#2e2118}
+.res{margin-top:10px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.res.g{background:#16352a;border:1px solid #2f7a52}
+.res.r{background:#3a1d1d;border:1px solid #8a3a3a}
+.res.y{background:#3a3218;border:1px solid #8a7a3a}
+.code{background:#0f131a;border:1px solid #26324a;border-radius:10px;padding:9px 11px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.65;white-space:pre;overflow-x:auto;margin-top:8px}
+.code .k{color:#ff9bd2}.code .s{color:#a5e38a}.code .c{color:#6b7a90}.code .n{color:#ffd166}.code .f{color:#7cc4ff}
+.out{background:#0b0e13;border-radius:10px;padding:8px 11px;margin-top:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-all}
+.out .p{color:#6b7a90}.out .o{color:#6fdc9a}.out .w{color:#ffd166}.out .e{color:#ff7d7d}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.opts button{text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--fg);font-size:.92rem}
+.opts button.right{border-color:#6fdc9a;background:#16352a}
+.opts button.wrong{border-color:#ff7d7d;background:#3a1d1d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.stats div{background:var(--card2);border-radius:10px;padding:7px 6px;text-align:center;font-size:.74rem;color:var(--mut)}
+.stats div b{display:block;font-size:1.02rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.sl{display:grid;grid-template-columns:84px 1fr 54px;gap:8px;align-items:center;font-size:.84rem;margin-top:6px}
+.sl b{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%}
+input[type=text]{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#10141b;color:var(--fg);font-size:.92rem}
+.sum3{margin-top:12px;background:linear-gradient(135deg,#1d3358,#3a2a5a);border-radius:14px;padding:12px 14px}
+.sum3 ol{margin:4px 0;padding-left:20px;font-size:.92rem}
+.mine{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mine div{display:flex;justify-content:space-between;gap:8px;background:var(--card2);border-radius:10px;padding:8px 10px;font-size:.88rem}
+.mine button{border:0;background:none;color:var(--mut);font-size:.9rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;color:var(--mut);font-size:.78rem;margin-top:18px}
+footer a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🎬 취향 각도기<small>거리로는 C, 각도로는 B? — 내적과 직교</small></h1>
+<div class="tabs">
+  <button class="on" data-tab="t1">① 내적·길이</button>
+  <button data-tab="t2">② 직교</button>
+  <button data-tab="t3">③ 그람 슈미트</button>
+  <button data-tab="t4">④ 최소제곱</button>
+</div>
+
+<!-- ① -->
+<section id="tab-t1">
+  <div class="card">
+    <h2>🎬 첫 장면: 누가 A와 닮았나</h2>
+    <p class="note" style="margin-top:0">영화 앱 사용자 세 명(가상 기록) — <b style="color:#7cc4ff">A</b> 액션 50·로맨스 10, <b style="color:#ff9b5c">B</b> 10·2, <b style="color:#b79cff">C</b> 30·40. 무엇으로 재느냐에 따라 짝이 바뀝니다.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-hk="dist">📏 거리로 재기</button><button class="pill" data-hk="ang">📐 각도로 재기</button></div>
+    <canvas id="hkCv"></canvas>
+    <div class="stats"><div>A–B<b id="hkAB">-</b></div><div>A–C<b id="hkAC">-</b></div><div>A의 짝<b id="hkPick">-</b></div></div>
+    <div id="hkMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>✖️ 곱해서 더하는 내적</h2>
+    <p class="note" style="margin-top:0">두 화살표의 <b>끝을 끌어</b> 보세요. 같은 자리끼리 곱해서 모두 더한 숫자 하나가 <b>내적</b>입니다.</p>
+    <canvas id="dtCv"></canvas>
+    <div class="out" id="dtOut"></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" data-dp="same">같은 쪽</button><button class="btn sec sm" data-dp="orth">직각</button><button class="btn sec sm" data-dp="opp">반대쪽</button><button class="btn sec sm" data-dp="self">(3,4) 자기 자신과</button></div>
+    <div id="dtMsg"></div>
+    <div class="say">3차원도 똑같습니다. (1, 2, 3)·(4, 5, 6) = 4 + 10 + 18 = <b>32</b>. 순서를 바꿔도 같고, 덧셈에 나눠 곱할 수 있고, 상수를 밖으로 꺼낼 수 있습니다. 자기 자신과의 내적의 <b>제곱근</b>이 길이(노름), 두 벡터를 <b>뺀 벡터의 길이</b>가 거리입니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>🧭 A와 B의 비밀: 코사인 유사도</h2>
+    <p class="note" style="margin-top:0">B가 영화를 몇 배 더 보거나 덜 본다고 해 볼까요? 비율(5 : 1)은 그대로입니다.</p>
+    <div class="sl"><span>B 시청량 배율</span><input type="range" id="ucK" min="0.2" max="6" step="0.1" value="1"><b id="ucKv">×1.0</b></div>
+    <canvas id="ucCv"></canvas>
+    <div class="stats"><div>거리 A–B<b id="ucD">-</b></div><div>코사인 A–B<b id="ucC">-</b></div><div>각도 A–B<b id="ucA">-</b></div></div>
+    <div id="ucMsg"></div>
+  </div>
+</section>
+
+<!-- ② -->
+<section id="tab-t2" hidden>
+  <div class="card">
+    <h2>❓ 퀴즈 ① (2, 3)과 직교하는 벡터는?</h2>
+    <canvas id="qzCv"></canvas>
+    <div class="opts" id="q1">
+      <button data-a="a">(3, 2)</button>
+      <button data-a="b">(−3, 2)</button>
+      <button data-a="c">(2, −2)</button>
+    </div>
+    <div id="q1Msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>📐 직교와 피타고라스</h2>
+    <p class="note" style="margin-top:0"><b style="color:#7cc4ff">u</b>와 <b style="color:#ff9b5c">v</b>의 끝을 끌어 보세요. 두 벡터가 <b>직각</b>일 때만 길이 제곱이 그대로 더해집니다.</p>
+    <canvas id="pyCv"></canvas>
+    <div class="stats"><div>‖u‖² + ‖v‖²<b id="pyS">-</b></div><div>‖u + v‖²<b id="pyT">-</b></div><div>u·v<b id="pyD">-</b></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" id="pyEx">원고 예 (3,0) + (0,4)</button></div>
+    <div id="pyMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧱 직각으로 선 공간: 직교 보공간 W⊥</h2>
+    <div class="row"><button class="pill on" data-oc="plane">W = 바닥 평면</button><button class="pill" data-oc="line">W = 높이 직선</button></div>
+    <div class="sl"><span>돌려 보기</span><input type="range" id="ocY" min="0" max="360" value="35"><b id="ocYv">35°</b></div>
+    <canvas id="ocCv"></canvas>
+    <div class="stats"><div>W 쪽 성분<b id="ocW">-</b></div><div>W⊥ 쪽 성분<b id="ocP">-</b></div><div>두 성분의 내적<b id="ocD">-</b></div></div>
+    <div id="ocMsg"></div>
+  </div>
+</section>
+
+<!-- ③ -->
+<section id="tab-t3" hidden>
+  <div class="card">
+    <h2>🏗️ 그람 슈미트: 비스듬한 축을 직각으로</h2>
+    <p class="note" style="margin-top:0">겹치는 정보가 섞인 두 축 <b style="color:#7cc4ff">v₁</b>, <b style="color:#ff9b5c">v₂</b>. 단계를 넘기며 세워 보세요. 끝을 끌어 바꿀 수도 있습니다.</p>
+    <canvas id="gsCv"></canvas>
+    <div class="row" style="margin-top:8px"><button class="btn" id="gsNext">다음 단계 ▶</button><button class="btn sec sm" id="gsReset">처음부터</button><button class="btn sec sm" id="gsEx">원고 예</button></div>
+    <div class="out" id="gsOut"></div>
+    <div class="say">세 번째 벡터가 있다면 앞의 <b>두 기둥 방향 그림자를 모두</b> 빼면 됩니다. 겹치는 부분을 하나씩 걷어 내면 남는 것은 <b>새로운 정보</b>뿐입니다.</div>
+  </div>
+
+  <div class="card">
+    <h2>❓ 퀴즈 ② 첫 벡터 (1, 0), 두 번째 (3, 2) — 두 번째 직교 벡터는?</h2>
+    <div class="opts" id="q2">
+      <button data-a="a">(0, 2)</button>
+      <button data-a="b">(3, 0)</button>
+      <button data-a="c">(3, 2)</button>
+    </div>
+    <div id="q2Msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🧮 길이 1, 서로 직각: 정규 직교 기저와 Q</h2>
+    <p class="note" style="margin-top:0">축 <b style="color:#ffd166">q₁</b>, <b style="color:#6fdc9a">q₂</b>를 돌리고 점 <b>x</b>를 끌어 보세요. 각 축 좌표는 <b>내적 한 번</b>이면 끝입니다.</p>
+    <div class="sl"><span>축 돌리기</span><input type="range" id="obF" min="0" max="90" value="30"><b id="obFv">30°</b></div>
+    <canvas id="obCv"></canvas>
+    <div class="stats"><div>q₁·x<b id="ob1">-</b></div><div>q₂·x<b id="ob2">-</b></div><div>다시 조립<b id="ob3">-</b></div></div>
+    <div class="out" id="obOut"></div>
+  </div>
+</section>
+
+<!-- ④ -->
+<section id="tab-t4" hidden>
+  <div class="card">
+    <h2>📍 가장 가까운 점: 직교 투영</h2>
+    <p class="note" style="margin-top:0">점 <b>b</b>를 끌고, 직선 W 위의 <b style="color:#b79cff">다른 점</b>도 움직여 보세요. 수선의 발 <b style="color:#ffd166">p</b>가 언제나 가장 가깝습니다. (평면 대신 직선으로 그렸지만 원리는 같습니다.)</p>
+    <div class="sl"><span>W 방향</span><input type="range" id="pjA" min="0" max="170" value="20"><b id="pjAv">20°</b></div>
+    <div class="sl"><span>다른 점 위치</span><input type="range" id="pjT" min="-5" max="5" step="0.1" value="-1.5"><b id="pjTv">-1.5</b></div>
+    <canvas id="pjCv"></canvas>
+    <div class="stats"><div>‖e‖ (수선)<b id="pjE">-</b></div><div>다른 점까지<b id="pjQ">-</b></div><div>e·(W 방향)<b id="pjD">-</b></div></div>
+    <div id="pjMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>📈 최소제곱법: 오차를 직각으로</h2>
+    <p class="note" style="margin-top:0">세 점 (1, 1), (2, 2), (3, 2)를 모두 지나는 직선은 없습니다. 절편과 기울기를 움직여 <b>오차 제곱합</b>을 가장 작게 만들어 보세요.</p>
+    <div class="sl"><span>절편</span><input type="range" id="lsC" min="-1" max="2" step="0.01" value="0"><b id="lsCval">0.00</b></div>
+    <div class="sl"><span>기울기</span><input type="range" id="lsM" min="-0.5" max="1.5" step="0.01" value="1"><b id="lsMval">1.00</b></div>
+    <canvas id="lsCv"></canvas>
+    <div class="stats"><div>오차 제곱합<b id="lsS">-</b></div><div>오차·(1,1,1)<b id="ls1">-</b></div><div>오차·(1,2,3)<b id="ls2">-</b></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="lsGo">정규 방정식으로 풀기</button></div>
+    <div class="out" id="lsOut"></div>
+    <div id="lsMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>🐍 파이썬으로 확인하기</h2>
+    <div class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+a, b = np.array([<span class="n">1</span>, <span class="n">2</span>, <span class="n">3</span>]), np.array([<span class="n">4</span>, <span class="n">5</span>, <span class="n">6</span>])
+np.<span class="f">dot</span>(a, b)                    <span class="c"># 32</span>
+np.linalg.<span class="f">norm</span>([<span class="n">3</span>, <span class="n">4</span>])          <span class="c"># 5.0</span>
+
+A, B, C = np.array([<span class="n">50</span>, <span class="n">10</span>]), np.array([<span class="n">10</span>, <span class="n">2</span>]), np.array([<span class="n">30</span>, <span class="n">40</span>])
+np.linalg.<span class="f">norm</span>(A - B), np.linalg.<span class="f">norm</span>(A - C)  <span class="c"># 40.79, 36.06</span>
+cos = <span class="k">lambda</span> u, v: u @ v / (np.linalg.<span class="f">norm</span>(u) * np.linalg.<span class="f">norm</span>(v))
+cos(A, B), cos(A, C)            <span class="c"># 1.0, 0.745</span>
+
+Q, R = np.linalg.<span class="f">qr</span>(np.array([[<span class="n">1.</span>, <span class="n">3.</span>], [<span class="n">0.</span>, <span class="n">2.</span>]]))  <span class="c"># 열 = (1,0), (3,2)</span>
+<span class="c"># Q 열 = 정규 직교 기저 (1,0), (0,1)  R = [[1, 3], [0, 2]]</span>
+<span class="c"># (구현에 따라 Q 열과 R 행의 부호가 함께 뒤집힐 수 있음)</span>
+
+X = np.array([[<span class="n">1</span>, <span class="n">1</span>], [<span class="n">1</span>, <span class="n">2</span>], [<span class="n">1</span>, <span class="n">3</span>]]); y = np.array([<span class="n">1</span>, <span class="n">2</span>, <span class="n">2</span>])
+np.linalg.<span class="f">lstsq</span>(X, y, rcond=<span class="k">None</span>)[<span class="n">0</span>]   <span class="c"># [0.667, 0.5] = 2/3, 1/2</span></div>
+  </div>
+
+  <div class="card">
+    <h2>📌 세 줄 정리</h2>
+    <div class="sum3"><ol>
+      <li><b>내적</b>은 곱해서 더한 숫자 하나로, 길이와 각도를 함께 담는다.</li>
+      <li>내적이 <b>0이면 직교</b>, 길이를 나눈 <b>코사인 유사도</b>는 방향만 비교한다.</li>
+      <li><b>그람 슈미트</b>로 직각 축을 세우고, 오차를 <b>직각으로 내려</b> 최소제곱해를 얻는다.</li>
+    </ol></div>
+  </div>
+
+  <div class="card">
+    <h2>🤔 생각해 볼 질문</h2>
+    <p class="note" style="margin-top:0">두 사람의 한 달 장바구니를 벡터로 적는다면, 소비 취향을 비교할 때 <b>거리</b>와 <b>각도</b> 중 무엇을 써야 할까요? 먼저 가상의 장바구니로 실험해 보세요.</p>
+    <div class="row" style="margin-top:8px"><button class="pill on" data-bk="same">B도 A처럼 산다</button><button class="pill" data-bk="snack">B는 과자 위주</button></div>
+    <div class="sl"><span>B 장보기 양</span><input type="range" id="bkK" min="0.2" max="4" step="0.1" value="0.5"><b id="bkKv">×0.5</b></div>
+    <div class="out" id="bkOut"></div>
+    <div class="stats"><div>거리<b id="bkD">-</b></div><div>코사인<b id="bkC">-</b></div><div>각도<b id="bkA">-</b></div></div>
+    <div id="bkMsg"></div>
+    <p class="note">내 주변의 <b>거리 vs 각도</b> 사례를 적어 보세요. (이 기기에만 저장)</p>
+    <div class="row" style="margin-top:8px"><input type="text" id="myIn" maxlength="60" placeholder="예: 음악 추천 — 많이 듣는 양보다 장르 비율"><button class="btn sm" id="myAdd">추가</button></div>
+    <div class="mine" id="mine"></div>
+  </div>
+</section>
+
+<footer>© 2026 정필 수심명 · <a href="https://blog.naver.com/omyman" target="_blank" rel="noopener">blog.naver.com/omyman</a><br>선형대수 10 부록 · 인터넷 없이 동작</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800);}
+let touched=false;document.addEventListener('pointerdown',()=>{touched=true;},{once:true,capture:true});
+const vib=n=>{if(!touched)return;try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function prep(cv,ratio){const dpr=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth||320,h=Math.round(w*ratio);
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{c,w,h};}
+function T(c,s,x,y,col,size,al,bl,wt){c.fillStyle=col;c.font=`${wt||''} ${size||12}px -apple-system,"Malgun Gothic",sans-serif`;c.textAlign=al||'center';c.textBaseline=bl||'middle';c.fillText(s,x,y);}
+function single(sel,attr,fn){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr]);});}
+function quiz(id,ans,fn){$$(`#${id} button`).forEach(b=>b.onclick=()=>{const ok=b.dataset.a===ans;$$(`#${id} button`).forEach(x=>x.className=x.dataset.a===ans?'right':x===b?'wrong':'');vib(ok?[30,40,60]:80);$(`#${id}Msg`).innerHTML=fn(ok);});}
+const CA='#7cc4ff',CB='#ff9b5c',GO='#ffd166',OK='#6fdc9a',BAD='#ff7d7d',PU='#b79cff',MU='#a3b0c2';
+const f2=n=>(Math.abs(n)<5e-3?0:n).toFixed(2),f1=n=>(Math.abs(n)<5e-2?0:n).toFixed(1);
+const sg=n=>n<0?`−${String(-n)}`:String(n),pm=n=>n<0?`(−${String(-n)})`:String(n);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),nrm=a=>Math.sqrt(dot(a,a)),sub=(a,b)=>a.map((x,i)=>x-b[i]),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,k)=>a.map(x=>x*k);
+const cosv=(a,b)=>{const n=nrm(a)*nrm(b);return n?dot(a,b)/n:0;},degv=(a,b)=>Math.acos(Math.max(-1,Math.min(1,cosv(a,b))))*180/Math.PI;
+const vs=a=>`(${a.map(x=>sg(+(+x).toFixed(2))).join(', ')})`;
+
+/* 좌표 평면 */
+function plane(w,h,x0,x1,y0,y1,pad){pad=pad==null?16:pad;const s=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0));const ox=(w-(x1-x0)*s)/2-x0*s,oy=(h+(y1-y0)*s)/2+y0*s;
+  return{s,x0,x1,y0,y1,X:x=>ox+x*s,Y:y=>oy-y*s,inv:(px,py)=>[(px-ox)/s,(oy-py)/s]};}
+function grid(c,P,st,lab,lst){c.lineWidth=1;const ax=Math.max(P.y0,Math.min(P.y1,0)),ay=Math.max(P.x0,Math.min(P.x1,0));
+  for(let x=Math.ceil(P.x0/st)*st;x<=P.x1+1e-9;x+=st){c.strokeStyle=Math.abs(x)<1e-9?'#5a6b85':'#222b38';c.beginPath();c.moveTo(P.X(x),P.Y(P.y0));c.lineTo(P.X(x),P.Y(P.y1));c.stroke();
+    if(lab&&Math.abs(x)>1e-9&&Math.round(x/(lst||st))*(lst||st)===Math.round(x))T(c,String(Math.round(x)),P.X(x),P.Y(ax)+9,'#5a6b85',9);}
+  for(let y=Math.ceil(P.y0/st)*st;y<=P.y1+1e-9;y+=st){c.strokeStyle=Math.abs(y)<1e-9?'#5a6b85':'#222b38';c.beginPath();c.moveTo(P.X(P.x0),P.Y(y));c.lineTo(P.X(P.x1),P.Y(y));c.stroke();
+    if(lab&&Math.abs(y)>1e-9&&Math.round(y/(lst||st))*(lst||st)===Math.round(y))T(c,String(Math.round(y)),P.X(ay)-4,P.Y(y),'#5a6b85',9,'right');}}
+function arrowPx(c,x0,y0,x1,y1,col,lw,dash){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw||2.5;c.setLineDash(dash||[]);
+  const hs=Math.min(11,L*.45);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1-Math.cos(a)*hs*.7,y1-Math.sin(a)*hs*.7);c.stroke();c.setLineDash([]);
+  if(L>2){c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-hs*Math.cos(a-.42),y1-hs*Math.sin(a-.42));c.lineTo(x1-hs*Math.cos(a+.42),y1-hs*Math.sin(a+.42));c.closePath();c.fill();}}
+const arrow=(c,P,a,b,col,lw,dash)=>arrowPx(c,P.X(a[0]),P.Y(a[1]),P.X(b[0]),P.Y(b[1]),col,lw,dash);
+function arcAng(c,P,a,b,r,col){const ta=Math.atan2(a[1],a[0]);let d=Math.atan2(b[1],b[0])-ta;while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+  c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(P.X(0),P.Y(0),r,-ta,-(ta+d),d>0);c.stroke();return ta+d/2;}
+function rightMark(c,P,at,u,v,sz){const nu=nrm(u),nv=nrm(v);if(!nu||!nv)return;const ux=u[0]/nu,uy=-u[1]/nu,vx=v[0]/nv,vy=-v[1]/nv,x=P.X(at[0]),y=P.Y(at[1]);sz=sz||10;
+  c.strokeStyle='#eff3f8';c.lineWidth=1.5;c.beginPath();c.moveTo(x+ux*sz,y+uy*sz);c.lineTo(x+(ux+vx)*sz,y+(uy+vy)*sz);c.lineTo(x+vx*sz,y+vy*sz);c.stroke();}
+function dot0(c,P,p,col,r){c.beginPath();c.arc(P.X(p[0]),P.Y(p[1]),r||6,0,7);c.fillStyle=col;c.fill();}
+function lab(c,P,p,s,col,dx,dy,sz){T(c,s,P.X(p[0])+(dx||0),P.Y(p[1])+(dy||0),col,sz||12,'center','middle','700');}
+/* 끌기 */
+function dragPts(cv,geo,pts,cb){let k=-1;const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+  cv.addEventListener('pointerdown',e=>{const P=geo();if(!P)return;const[px,py]=pos(e);let best=30,bi=-1;pts().forEach((p,i)=>{const q=p.get();const d=Math.hypot(P.X(q[0])-px,P.Y(q[1])-py);if(d<best){best=d;bi=i;}});
+    if(bi>=0){k=bi;cv.setPointerCapture(e.pointerId);e.preventDefault();}});
+  cv.addEventListener('pointermove',e=>{if(k<0)return;const P=geo();const[px,py]=pos(e);const[x,y]=P.inv(px,py);if(pts()[k].set(Math.max(P.x0,Math.min(P.x1,x)),Math.max(P.y0,Math.min(P.y1,y))))vib(5);cb();});
+  const up=()=>{k=-1;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);}
+const snap=(arr,i,x,y,lim)=>{const nx=Math.round(x),ny=Math.round(y);if(lim&&nx===0&&ny===0)return false;if(arr[0]===nx&&arr[1]===ny)return false;arr[0]=nx;arr[1]=ny;return true;};
+
+/* ===== ① 첫 장면 ===== */
+const UA=[50,10],UB=[10,2],UC=[30,40];let hkM='dist';
+function hkDraw(){const{c,w,h}=prep($('#hkCv'),.72);const P=plane(w,h,-5,62,-5,46,18);grid(c,P,10,true);
+  T(c,'액션 →',P.X(62),P.Y(0)-10,MU,10,'right');T(c,'↑ 로맨스',P.X(0)+6,P.Y(46)+4,MU,10,'left','top');
+  if(hkM==='dist'){c.setLineDash([6,5]);c.lineWidth=2.5;[[UB,BAD],[UC,OK]].forEach(([q,col])=>{c.strokeStyle=col;c.beginPath();c.moveTo(P.X(UA[0]),P.Y(UA[1]));c.lineTo(P.X(q[0]),P.Y(q[1]));c.stroke();});c.setLineDash([]);
+    const m1=[(UA[0]+UB[0])/2,(UA[1]+UB[1])/2],m2=[(UA[0]+UC[0])/2,(UA[1]+UC[1])/2];lab(c,P,m1,'40.79',BAD,0,13);lab(c,P,m2,'36.06',OK,14,-6);}
+  else{const R=P.s*62;[[UA,CA],[UB,CB],[UC,PU]].forEach(([q,col])=>{const u=mul(q,1/nrm(q));c.strokeStyle=col+'88';c.lineWidth=1.5;c.setLineDash([4,4]);c.beginPath();c.moveTo(P.X(0),P.Y(0));c.lineTo(P.X(u[0]*60),P.Y(u[1]*60));c.stroke();c.setLineDash([]);});
+    const mid=arcAng(c,P,UA,UC,P.s*24,GO);T(c,'41.8°',P.X(Math.cos(mid)*30),P.Y(Math.sin(mid)*30),GO,12,'center','middle','800');
+    T(c,'A와 B는 같은 직선 위 → 0°',P.X(60),P.Y(17),CB,11,'right','middle','700');}
+  [[UA,CA,'A (50,10)'],[UB,CB,'B (10,2)'],[UC,PU,'C (30,40)']].forEach(([q,col,s])=>{if(hkM==='ang')arrow(c,P,[0,0],q,col,2.5);dot0(c,P,q,col,6);lab(c,P,q,s,col,q===UB?8:0,-14,11);});
+  const dAB=nrm(sub(UA,UB)),dAC=nrm(sub(UA,UC));
+  if(hkM==='dist'){$('#hkAB').textContent=dAB.toFixed(2);$('#hkAC').textContent=dAC.toFixed(2);$('#hkPick').textContent='C';
+    $('#hkMsg').innerHTML=`<div class="res y">거리로 재면 A–C <b>36.06</b> &lt; A–B <b>40.79</b>, A의 짝은 <b>C</b>. 그런데 로맨스를 더 많이 보는 쪽은 C입니다. A와 B는 액션:로맨스가 <b>5 : 1</b>로 똑같은데 왜 더 멀까요?</div>`;}
+  else{$('#hkAB').textContent='0.0°';$('#hkAC').textContent='41.8°';$('#hkPick').textContent='B';
+    $('#hkMsg').innerHTML=`<div class="res g">각도로 재면 A–B <b>0°</b>(코사인 1), A–C <b>41.8°</b>(코사인 0.745). 원점에서 본 <b>방향</b>이 같으면 많이 보든 적게 보든 같은 취향 — A의 짝은 <b>B</b>입니다.</div>`;}}
+single('[data-hk]','hk',v=>{hkM=v;hkDraw();vib(10);});
+
+/* ===== ① 내적 계산기 ===== */
+const dA=[3,1],dB=[1,2];
+function dtDraw(){const{c,w,h}=prep($('#dtCv'),.8);const P=plane(w,h,-5.4,5.4,-5.4,5.4,10);dtDraw.P=P;grid(c,P,1,true,1);
+  const d=dot(dA,dB),col=d>0?OK:d<0?BAD:GO;const same=dA[0]===dB[0]&&dA[1]===dB[1];
+  if(nrm(dA)&&nrm(dB)&&!same){const mid=arcAng(c,P,dA,dB,P.s*.9,col);if(d===0)rightMark(c,P,[0,0],dA,dB,P.s*.5);else T(c,degv(dA,dB).toFixed(0)+'°',P.X(Math.cos(mid)*1.45),P.Y(Math.sin(mid)*1.45),col,11,'center','middle','800');}
+  arrow(c,P,[0,0],dB,CB,3);arrow(c,P,[0,0],dA,CA,3);
+  lab(c,P,dA,'a'+vs(dA),CA,0,dA[1]>=0?-13:13,11);if(!same)lab(c,P,dB,'b'+vs(dB),CB,0,dB[1]>=0?-13:13,11);
+  const na=nrm(dA),nb=nrm(dB);const ss=n=>Number.isInteger(n)?String(n):`√${Math.round(n*n)} ≈ ${n.toFixed(2)}`;
+  $('#dtOut').innerHTML=`a·b = ${pm(dA[0])}×${pm(dB[0])} + ${pm(dA[1])}×${pm(dB[1])} = <span class="w">${sg(d)}</span>\n‖a‖ = ${ss(na)}   ‖b‖ = ${ss(nb)}\n`+(na&&nb?`cos θ = a·b ÷ (‖a‖‖b‖) = <span class="o">${f2(cosv(dA,dB))}</span>   θ ≈ ${degv(dA,dB).toFixed(1)}°`:`<span class="e">영벡터는 방향이 없어 각도를 잴 수 없습니다</span>`);
+  $('#dtMsg').innerHTML=!na||!nb?'':same?`<div class="res g">자기 자신과의 내적 = 성분 제곱의 합 = <b>${d}</b>, 영벡터가 아니면 항상 양수. 그 제곱근 <b>${ss(na)}</b>이 길이입니다.${dA[0]===3&&dA[1]===4?' 원고 예: √25 = 5.':''}</div>`:
+    `<div class="res ${d>0?'g':d<0?'r':'y'}">내적 ${d>0?'<b>양수</b> → 같은 쪽을 향함 (90° 미만)':d<0?'<b>음수</b> → 반대쪽을 향함 (90° 초과)':'<b>0</b> → 정확히 <b>직각</b>(직교)'}. ${Math.abs(cosv(dA,dB))>.9999?(d>0?'코사인 1 = 완전히 같은 방향.':'코사인 −1 = 정반대.'):''}</div>`;}
+dragPts($('#dtCv'),()=>dtDraw.P,()=>[{get:()=>dA,set:(x,y)=>snap(dA,0,x,y)},{get:()=>dB,set:(x,y)=>snap(dB,1,x,y)}],dtDraw);
+$$('[data-dp]').forEach(b=>b.onclick=()=>{const m={same:[[3,1],[1,2]],orth:[[2,3],[-3,2]],opp:[[2,1],[-4,-2]],self:[[3,4],[3,4]]}[b.dataset.dp];dA[0]=m[0][0];dA[1]=m[0][1];dB[0]=m[1][0];dB[1]=m[1][1];dtDraw();vib(10);});
+
+/* ===== ① 코사인 유사도 ===== */
+function ucDraw(){const k=+$('#ucK').value;$('#ucKv').textContent='×'+k.toFixed(1);const B=mul(UB,k);const{c,w,h}=prep($('#ucCv'),.62);const P=plane(w,h,-3,64,-3,44,14);grid(c,P,10,true);
+  const R=26;c.strokeStyle='#33425a';c.lineWidth=2;c.beginPath();c.arc(P.X(0),P.Y(0),P.s*R,-Math.PI/2,0);c.stroke();T(c,'방향만 남긴 원',P.X(R*.72)+4,P.Y(R*.72)-6,MU,9,'left');
+  [[UC,PU,'C'],[UA,CA,'A'],[B,CB,'B']].forEach(([q,col,s])=>{arrow(c,P,[0,0],q,col,s==='A'?4:2.5);const u=mul(q,R/nrm(q));dot0(c,P,u,col,s==='B'?4:6);lab(c,P,q,s,col,0,s==='B'?13:-12,12);});
+  const d=nrm(sub(UA,B));$('#ucD').textContent=d.toFixed(2);$('#ucC').textContent=cosv(UA,B).toFixed(3);$('#ucA').textContent=degv(UA,B).toFixed(1)+'°';
+  $('#ucMsg').innerHTML=`<div class="res g">B = ${vs(B)}: 거리는 <b>${d.toFixed(2)}</b>로 ${Math.abs(k-5)<.05?'0 — A와 똑같이 본 셈입니다':'시청량에 따라 계속 바뀌지만'}, 코사인은 언제나 <b>1</b>. 길이를 나눠 없애고 <b>방향만</b> 비교하는 <b>코사인 유사도</b>는 추천 시스템과 문서 비교에서 가장 널리 쓰입니다. A–C는 언제나 0.745(41.8°).</div>`;}
+$('#ucK').oninput=ucDraw;
+
+/* ===== ② 퀴즈 ① ===== */
+let q1Done=false;const QV=[2,3],QO={a:[3,2],b:[-3,2],c:[2,-2]};
+function qzDraw(){const{c,w,h}=prep($('#qzCv'),.62);const P=plane(w,h,-4.4,4.4,-2.8,3.8,8);grid(c,P,1,true,1);
+  arrow(c,P,[0,0],QV,GO,3.5);lab(c,P,QV,'(2, 3)',GO,0,-12,12);
+  Object.entries(QO).forEach(([k,v])=>{const right=k==='b',col=q1Done?(right?OK:BAD):MU;arrow(c,P,[0,0],v,col,2.2,q1Done&&!right?[5,4]:[]);
+    lab(c,P,v,vs(v)+(q1Done?` → ${sg(dot(QV,v))}`:''),col,v[0]>0?6:-6,v[1]>=0?-12:12,11);});
+  if(q1Done)rightMark(c,P,[0,0],QV,QO.b,P.s*.4);}
+quiz('q1','b',ok=>{q1Done=true;qzDraw();return`<div class="res ${ok?'g':'r'}">${ok?'정답!':'아쉬워요.'} 정답은 <b>(−3, 2)</b>: 2×(−3) + 3×2 = −6 + 6 = <b>0</b>. (3, 2)는 숫자만 뒤집어서 내적 <b>12</b>, (2, −2)는 <b>−2</b>. 2차원에서는 두 성분을 <b>바꾸고 한쪽 부호를 뒤집어야</b> 직각이 됩니다.</div>`;});
+
+/* ===== ② 피타고라스 ===== */
+const pU=[3,0],pV=[0,4];
+function pyDraw(){const{c,w,h}=prep($('#pyCv'),.8);const P=plane(w,h,-5.4,5.4,-5.4,5.4,10);pyDraw.P=P;grid(c,P,1,true,1);
+  const s=add(pU,pV),d=dot(pU,pV);arrow(c,P,[0,0],s,d===0?OK:BAD,3,[7,5]);arrow(c,P,[0,0],pU,CA,3);arrow(c,P,pU,s,CB,3);
+  if(d===0&&nrm(pU)&&nrm(pV))rightMark(c,P,pU,mul(pU,-1),pV,10);
+  lab(c,P,pU,'u',CA,0,pU[1]>=0?12:-12,13);lab(c,P,s,'v',CB,10,-10,13);const m=mul(s,.5);lab(c,P,m,'u+v',d===0?OK:BAD,-16,-8,12);
+  const S=dot(pU,pU)+dot(pV,pV),Tt=dot(s,s);$('#pyS').textContent=`${dot(pU,pU)} + ${dot(pV,pV)} = ${S}`;$('#pyT').textContent=Tt;$('#pyD').textContent=sg(d);
+  $('#pyMsg').innerHTML=`<div class="res ${d===0?'g':'y'}">${d===0?`직교! ‖u+v‖² = ‖u‖² + ‖v‖² = <b>${S}</b>${pU[0]===3&&pU[1]===0&&pV[0]===0&&pV[1]===4?' — 원고 예: 9 + 16 = 25.':'.'} 몇 차원이든(천 차원이어도) 직교하면 성립하고, 거꾸로 이 식이 맞으면 직교입니다.`:`직교가 아니면 ‖u+v‖² = ‖u‖² + ‖v‖² <b>+ 2u·v</b> = ${S} ${d>0?'+':'−'} ${Math.abs(2*d)} = ${Tt}. 내적이 0이어야 덤이 사라집니다.`}</div>`;}
+dragPts($('#pyCv'),()=>pyDraw.P,()=>[{get:()=>pU,set:(x,y)=>snap(pU,0,x,y)},{get:()=>add(pU,pV),set:(x,y)=>{const nv=[Math.round(x)-pU[0],Math.round(y)-pU[1]];if(nv[0]===pV[0]&&nv[1]===pV[1])return false;pV[0]=nv[0];pV[1]=nv[1];return true;}}],pyDraw);
+$('#pyEx').onclick=()=>{pU[0]=3;pU[1]=0;pV[0]=0;pV[1]=4;pyDraw();vib(10);};
+
+/* ===== ② 직교 보공간 (3D) ===== */
+let ocM='plane';const OX=[2,1.5,2.5];
+function ocDraw(){const yaw=+$('#ocY').value*Math.PI/180;$('#ocYv').textContent=$('#ocY').value+'°';const{c,w,h}=prep($('#ocCv'),.72);const pit=.42,s=Math.min(w,h)*.16,cx=w*.5,cy=h*.66;
+  const pr=([x,y,z])=>{const xr=x*Math.cos(yaw)-y*Math.sin(yaw),yr=x*Math.sin(yaw)+y*Math.cos(yaw);return[cx+s*xr,cy-s*(z*Math.cos(pit)+yr*Math.sin(pit))];};
+  const L=(a,b,col,lw,dash)=>{const p=pr(a),q=pr(b);c.strokeStyle=col;c.lineWidth=lw||1.5;c.setLineDash(dash||[]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();c.setLineDash([]);};
+  const A3=(a,b,col,lw,dash)=>{const p=pr(a),q=pr(b);arrowPx(c,p[0],p[1],q[0],q[1],col,lw,dash);};
+  const plane=ocM==='plane';const Wc='#7cc4ff',Pc='#ff9b5c';
+  /* 바닥 평면 */const fl=[[-3,-3,0],[3,-3,0],[3,3,0],[-3,3,0]].map(pr);c.fillStyle=plane?'rgba(124,196,255,.16)':'rgba(255,155,92,.14)';c.beginPath();fl.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();
+  c.strokeStyle=plane?'#3a6ea8':'#a8633a';c.lineWidth=1;for(let i=-3;i<=3;i++){L([i,-3,0],[i,3,0],plane?'#2a4d78':'#6b4026',1);L([-3,i,0],[3,i,0],plane?'#2a4d78':'#6b4026',1);}
+  /* 높이 직선 */L([0,0,-1.2],[0,0,3.6],plane?Pc:Wc,4);
+  const pl=[[3,3,0],[3,-3,0],[-3,3,0],[-3,-3,0]].map(pr).sort((a,b)=>b[0]-a[0])[0],zl=pr([0,0,3.6]);T(c,plane?'W (평면)':'W⊥ (평면)',Math.min(pl[0],w-8),pl[1]+14,plane?Wc:Pc,11,'right','middle','700');T(c,plane?'W⊥ (직선)':'W (직선)',zl[0]-8,zl[1]+4,plane?Pc:Wc,11,'right','middle','700');
+  const fw=[OX[0],OX[1],0],fz=[0,0,OX[2]];L(fw,OX,'#888',1,[4,4]);L(fz,OX,'#888',1,[4,4]);
+  A3([0,0,0],fw,plane?Wc:Pc,3);A3([0,0,0],fz,plane?Pc:Wc,3);A3([0,0,0],OX,GO,3.5);
+  const px=pr(OX);T(c,'x',px[0]+10,px[1]-4,GO,13,'left','middle','800');
+  /* 직각 표시 */const o=pr([0,0,0]),a1=pr(mul(fw,.18/nrm(fw))),a2=pr([0,0,.3]);c.strokeStyle='#eff3f8';c.lineWidth=1.3;c.beginPath();c.moveTo(a1[0],a1[1]);c.lineTo(a1[0]+a2[0]-o[0],a1[1]+a2[1]-o[1]);c.lineTo(a2[0],a2[1]);c.stroke();
+  T(c,`x = ${vs(OX)}`,10,14,GO,11,'left');
+  const W=plane?fw:fz,Pp=plane?fz:fw;$('#ocW').textContent=vs(W);$('#ocP').textContent=vs(Pp);$('#ocD').textContent='0';
+  $('#ocMsg').innerHTML=`<div class="res g">${plane?'바닥 평면이 W라면, 그 평면 위 모든 벡터와 직각인 <b>높이 방향 직선</b>이 W⊥입니다.':'반대로 높이 직선이 W라면, 그에 수직인 <b>바닥 평면</b>이 W⊥입니다.'} 둘 다에 속하는 벡터는 <b>영벡터 하나뿐</b>, 그리고 어떤 x든 <b>W 쪽 + W⊥ 쪽</b> 성분으로 깔끔하게 나뉩니다: ${vs(OX)} = ${vs(W)} + ${vs(Pp)}.</div>`;}
+single('[data-oc]','oc',v=>{ocM=v;ocDraw();vib(10);});$('#ocY').oninput=ocDraw;
+
+/* ===== ③ 그람 슈미트 ===== */
+const g1=[1,0],g2=[3,2];let gsS=0;
+const GSN=['① 비스듬한 두 축','② 첫 기둥 u₁ = v₁','③ v₂의 그림자(투영)','④ u₂ = v₂ − 그림자','⑤ 길이로 나눠 q₁, q₂'];
+function gsDraw(){const{c,w,h}=prep($('#gsCv'),.72);const P=plane(w,h,-1.6,5.4,-1.6,3.8,10);gsDraw.P=P;grid(c,P,1,true,1);
+  const k=dot(g2,g1)/dot(g1,g1),sh=mul(g1,k),u2=sub(g2,sh);
+  if(gsS>=2){c.strokeStyle='#33425a';c.lineWidth=1;c.setLineDash([3,4]);const e=mul(g1,6/nrm(g1));c.beginPath();c.moveTo(P.X(-e[0]),P.Y(-e[1]));c.lineTo(P.X(e[0]),P.Y(e[1]));c.stroke();c.setLineDash([]);
+    c.strokeStyle=MU;c.lineWidth=1.5;c.setLineDash([5,4]);c.beginPath();c.moveTo(P.X(g2[0]),P.Y(g2[1]));c.lineTo(P.X(sh[0]),P.Y(sh[1]));c.stroke();c.setLineDash([]);
+    arrow(c,P,[0,0],sh,PU,3);lab(c,P,sh,'그림자',PU,0,13,11);if(nrm(u2)>.01)rightMark(c,P,sh,g1,u2,9);}
+  if(gsS>=3&&nrm(u2)>.01){arrow(c,P,sh,g2,OK+'66',2,[4,4]);arrow(c,P,[0,0],u2,OK,3.5);lab(c,P,u2,'u₂',OK,16,-6,13);rightMark(c,P,[0,0],g1,u2,10);}
+  arrow(c,P,[0,0],g2,gsS>=3?CB+'88':CB,gsS>=3?2:3);lab(c,P,g2,'v₂',CB,10,-10,13);
+  arrow(c,P,[0,0],g1,gsS>=1?GO:CA,3.5);lab(c,P,g1,gsS>=1?'u₁':'v₁',gsS>=1?GO:CA,0,14,13);
+  if(gsS>=4&&nrm(u2)>.01){c.strokeStyle='#5a6b85';c.lineWidth=1.5;c.beginPath();c.arc(P.X(0),P.Y(0),P.s,0,7);c.stroke();const q1=mul(g1,1/nrm(g1)),q2=mul(u2,1/nrm(u2));
+    arrow(c,P,[0,0],q1,'#fff',2.5);arrow(c,P,[0,0],q2,'#fff',2.5);lab(c,P,q1,'q₁',GO,-6,-10,12);lab(c,P,q2,'q₂',OK,-14,0,12);}
+  T(c,GSN[gsS],10,14,'#eff3f8',12,'left','middle','700');
+  const n1=dot(g1,g1),ln=[];ln.push(`v₁ = ${vs(g1)}   v₂ = ${vs(g2)}   두 축의 각도 ${degv(g1,g2).toFixed(1)}° (겹침 있음)`);
+  if(gsS>=1)ln.push(`u₁ = v₁ = ${vs(g1)}`);
+  if(gsS>=2)ln.push(`그림자 = (v₂·u₁ ÷ u₁·u₁) u₁ = (${sg(dot(g2,g1))} ÷ ${n1}) ${vs(g1)} = <span class="w">${vs(sh)}</span>`);
+  if(gsS>=3)ln.push(nrm(u2)<.01?`<span class="e">u₂ = 영벡터 — v₂가 v₁과 같은 방향이라 새 정보가 없습니다</span>`:`u₂ = v₂ − 그림자 = ${vs(g2)} − ${vs(sh)} = <span class="o">${vs(u2)}</span>   u₁·u₂ = ${f2(dot(g1,u2))}`);
+  if(gsS>=4&&nrm(u2)>.01)ln.push(`q₁ = u₁ ÷ ${f2(nrm(g1))} = ${vs(mul(g1,1/nrm(g1)))}   q₂ = u₂ ÷ ${f2(nrm(u2))} = ${vs(mul(u2,1/nrm(u2)))}`);
+  $('#gsOut').innerHTML=ln.join('\n');$('#gsNext').disabled=gsS>=4;}
+dragPts($('#gsCv'),()=>gsDraw.P,()=>[{get:()=>g1,set:(x,y)=>snap(g1,0,x,y,true)},{get:()=>g2,set:(x,y)=>snap(g2,1,x,y,true)}],gsDraw);
+$('#gsNext').onclick=()=>{if(gsS<4){gsS++;gsDraw();vib(12);}};$('#gsReset').onclick=()=>{gsS=0;gsDraw();};
+$('#gsEx').onclick=()=>{g1[0]=1;g1[1]=0;g2[0]=3;g2[1]=2;gsS=0;gsDraw();vib(10);};
+quiz('q2','a',ok=>`<div class="res ${ok?'g':'r'}">${ok?'정답!':'아쉬워요.'} 정답은 <b>(0, 2)</b>. (3, 2)를 (1, 0) 방향으로 투영하면 <b>(3, 0)</b> — 이것은 빼야 할 <b>그림자</b>(첫 기둥과 겹치는 부분)이지 답이 아닙니다. (3, 2) − (3, 0) = <b>(0, 2)</b>, (1, 0)과 내적 0으로 직각. 길이 2로 나누면 단위 벡터 <b>(0, 1)</b>. 위 그림의 '원고 예'로 단계별 확인해 보세요.</div>`);
+
+/* ===== ③ 정규 직교 기저 ===== */
+const obX=[3,2];
+function obDraw(){const f=+$('#obF').value*Math.PI/180;$('#obFv').textContent=$('#obF').value+'°';const q1=[Math.cos(f),Math.sin(f)],q2=[-Math.sin(f),Math.cos(f)];
+  const{c,w,h}=prep($('#obCv'),.72);const P=plane(w,h,-3.4,4.6,-1.4,4.4,10);obDraw.P=P;grid(c,P,1,true,1);
+  [[q1,GO],[q2,OK]].forEach(([q,col])=>{c.strokeStyle=col+'44';c.lineWidth=1;c.beginPath();c.moveTo(P.X(-q[0]*6),P.Y(-q[1]*6));c.lineTo(P.X(q[0]*6),P.Y(q[1]*6));c.stroke();});
+  const c1=dot(q1,obX),c2=dot(q2,obX),p1=mul(q1,c1),p2=mul(q2,c2);
+  c.setLineDash([4,4]);c.lineWidth=1.3;c.strokeStyle=GO;c.beginPath();c.moveTo(P.X(obX[0]),P.Y(obX[1]));c.lineTo(P.X(p2[0]),P.Y(p2[1]));c.stroke();c.strokeStyle=OK;c.beginPath();c.moveTo(P.X(obX[0]),P.Y(obX[1]));c.lineTo(P.X(p1[0]),P.Y(p1[1]));c.stroke();c.setLineDash([]);
+  arrow(c,P,[0,0],p1,GO+'88',2);arrow(c,P,[0,0],p2,OK+'88',2);arrow(c,P,[0,0],q1,GO,4);arrow(c,P,[0,0],q2,OK,4);rightMark(c,P,[0,0],q1,q2,9);
+  lab(c,P,q1,'q₁',GO,8,12,12);lab(c,P,q2,'q₂',OK,-12,-4,12);dot0(c,P,obX,'#fff',6);lab(c,P,obX,'x'+vs(obX),'#fff',0,-13,11);
+  $('#ob1').textContent=f2(c1);$('#ob2').textContent=f2(c2);const back=add(p1,p2);$('#ob3').textContent=vs(back.map(v=>Math.round(v*100)/100));
+  const Q=[[q1[0],q2[0]],[q1[1],q2[1]]],QtQ=[[dot(q1,q1),dot(q1,q2)],[dot(q2,q1),dot(q2,q2)]];const m=M=>M.map(r=>'['+r.map(v=>f2(v).padStart(5)).join(' ')+']').join('\n      ');
+  $('#obOut').innerHTML=`<span class="p">기둥에 q₁, q₂를 세운 행렬 Q</span>\nQ   = ${m(Q)}\nQᵀQ = <span class="o">${m(QtQ)}</span>  ← 단위 행렬\n<span class="p">그래서 Q의 역행렬 = Qᵀ (직교 행렬). x 좌표 = Qᵀx = (q₁·x, q₂·x) = (${f2(c1)}, ${f2(c2)}) — 연립방정식 없이 내적 두 번.</span>`;}
+dragPts($('#obCv'),()=>obDraw.P,()=>[{get:()=>obX,set:(x,y)=>snap(obX,0,x,y)}],obDraw);$('#obF').oninput=obDraw;
+
+/* ===== ④ 직교 투영 ===== */
+const pjB=[1,3];
+function pjDraw(){const a=+$('#pjA').value*Math.PI/180,t=+$('#pjT').value;$('#pjAv').textContent=$('#pjA').value+'°';$('#pjTv').textContent=t.toFixed(1);const u=[Math.cos(a),Math.sin(a)];
+  const{c,w,h}=prep($('#pjCv'),.72);const P=plane(w,h,-5.2,5.2,-3.6,4.6,10);pjDraw.P=P;grid(c,P,1,true,1);
+  c.strokeStyle=CA;c.lineWidth=3;c.beginPath();c.moveTo(P.X(-u[0]*9),P.Y(-u[1]*9));c.lineTo(P.X(u[0]*9),P.Y(u[1]*9));c.stroke();
+  const wl=mul(u,4.6);T(c,'W',P.X(wl[0])+(u[0]<0?14:-6),P.Y(wl[1])-10,CA,13,'center','middle','800');
+  const p=mul(u,dot(pjB,u)),e=sub(pjB,p),q=mul(u,t);
+  c.strokeStyle=PU;c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(P.X(pjB[0]),P.Y(pjB[1]));c.lineTo(P.X(q[0]),P.Y(q[1]));c.stroke();c.setLineDash([]);
+  arrow(c,P,p,pjB,BAD,3);if(nrm(e)>.05)rightMark(c,P,p,u,e,10);
+  dot0(c,P,q,PU,6);lab(c,P,q,'다른 점',PU,0,14,11);dot0(c,P,p,GO,7);lab(c,P,p,'p',GO,u[1]>0?12:-12,12,13);
+  dot0(c,P,pjB,'#fff',7);lab(c,P,pjB,'b','#fff',12,-10,14);lab(c,P,add(p,mul(e,.5)),'e',BAD,-12,0,13);
+  const ne=nrm(e),nq=nrm(sub(pjB,q)),pq=nrm(sub(p,q));$('#pjE').textContent=ne.toFixed(2);$('#pjQ').textContent=nq.toFixed(2);$('#pjD').textContent=f2(dot(e,u));
+  $('#pjMsg').innerHTML=`<div class="res ${pq<.06?'g':'y'}">오차 e = b − p 는 W와 <b>직각</b>(내적 0), 즉 W⊥에 속합니다. ${pq<.06?'다른 점이 바로 p — 가장 가까운 점입니다.':`비스듬히 내린 거리 ${nq.toFixed(2)}가 수선 ${ne.toFixed(2)}보다 깁니다. 피타고라스: ${nq.toFixed(2)}² = ${ne.toFixed(2)}² + ${pq.toFixed(2)}². 이것이 <b>직교 투영 정리</b>입니다.`}</div>`;}
+dragPts($('#pjCv'),()=>pjDraw.P,()=>[{get:()=>pjB,set:(x,y)=>{const nx=Math.round(x*2)/2,ny=Math.round(y*2)/2;if(nx===pjB[0]&&ny===pjB[1])return false;pjB[0]=nx;pjB[1]=ny;return true;}}],pjDraw);
+$('#pjA').oninput=pjDraw;$('#pjT').oninput=pjDraw;
+
+/* ===== ④ 최소제곱 ===== */
+const LX=[1,2,3],LY=[1,2,2];let lsc=0,lsm=1;
+function lsDraw(){if(Math.abs(lsc-2/3)<.006&&Math.abs(lsm-.5)<.006){lsc=2/3;lsm=.5;}$('#lsCval').textContent=lsc.toFixed(2);$('#lsMval').textContent=lsm.toFixed(2);
+  const{c,w,h}=prep($('#lsCv'),.66);const P=plane(w,h,-.3,4.2,-.5,3.4,14);grid(c,P,1,true,1);
+  const r=LX.map((x,i)=>LY[i]-(lsc+lsm*x)),S=r.reduce((s,v)=>s+v*v,0),best=Math.abs(lsc-2/3)<.006&&Math.abs(lsm-.5)<.006;
+  /* 오차 제곱 상자 */LX.forEach((x,i)=>{const yh=lsc+lsm*x,e=r[i],sz=Math.abs(e)*P.s;c.fillStyle=best?'rgba(111,220,154,.18)':'rgba(255,125,125,.16)';c.fillRect(P.X(x),Math.min(P.Y(yh),P.Y(LY[i])),sz,sz);
+    c.strokeStyle=best?OK:BAD;c.lineWidth=2.5;c.beginPath();c.moveTo(P.X(x),P.Y(yh));c.lineTo(P.X(x),P.Y(LY[i]));c.stroke();});
+  c.strokeStyle=best?OK:CA;c.lineWidth=3;c.beginPath();c.moveTo(P.X(-.3),P.Y(lsc+lsm*-.3));c.lineTo(P.X(4.2),P.Y(lsc+lsm*4.2));c.stroke();
+  LX.forEach((x,i)=>{dot0(c,P,[x,LY[i]],GO,6);lab(c,P,[x,LY[i]],`(${x},${LY[i]})`,GO,-20,-11,10);});
+  T(c,`y = ${lsc.toFixed(2)} + ${lsm.toFixed(2)}x`,P.X(4.1),P.Y(.15),best?OK:CA,12,'right','middle','800');
+  const d1=r[0]+r[1]+r[2],d2=r[0]+2*r[1]+3*r[2];$('#lsS').textContent=S.toFixed(4);$('#ls1').textContent=f2(d1);$('#ls2').textContent=f2(d2);
+  const fr=v=>{const t=[[0,'0'],[-1/6,'−1/6'],[1/3,'1/3'],[1/6,'1/6']].find(([a])=>Math.abs(a-v)<1e-9);return t?t[1]:f2(v);};
+  $('#lsOut').innerHTML=best?`<span class="p">오차 벡터 e가 X의 열 공간과 직교 → Xᵀ(y − Xx̂) = 0 → 정규 방정식</span>\nX = [[1,1],[1,2],[1,3]]   y = (1, 2, 2)\nXᵀX = [[3, 6], [6, 14]]   Xᵀy = (5, 11)\nx̂ = (XᵀX)⁻¹Xᵀy = <span class="o">(2/3, 1/2)</span>  → 절편 2/3, 기울기 1/2\n오차 e = (${r.map(fr).join(', ')})\ne·(1,1,1) = <span class="w">0</span>   e·(1,2,3) = <span class="w">0</span>   오차 제곱합 = 1/6`
+    :`<span class="p">오차 e = y − (절편 + 기울기·x)</span>\ne = (${r.map(v=>f2(v)).join(', ')})   제곱합 = ${S.toFixed(4)}`;
+  $('#lsMsg').innerHTML=best?`<div class="res g">최소제곱해! 오차 벡터가 X의 두 열 (1,1,1), (1,2,3)과 <b>모두 직각</b>입니다. 상자(오차 제곱)의 넓이 합이 가장 작은 <b>1/6 ≈ 0.1667</b>. 선형 회귀의 최소제곱해는 이렇게 <b>직각</b>에서 나옵니다.</div>`
+    :S<.17?`<div class="res y">아주 가깝습니다(최소 0.1667). 오차·열의 내적이 0에 가까워질수록 최소에 다가갑니다.</div>`:'';}
+$('#lsC').oninput=()=>{lsc=+$('#lsC').value;lsDraw();};$('#lsM').oninput=()=>{lsm=+$('#lsM').value;lsDraw();};
+$('#lsGo').onclick=()=>{lsc=2/3;lsm=.5;$('#lsC').value=lsc;$('#lsM').value=lsm;lsDraw();vib([20,30,40]);};
+
+/* ===== ④ 장바구니 ===== */
+const BA=[6,2,4],BN=['과일','과자','채소'];let bkM='same';
+function bkDraw(){const k=+$('#bkK').value;$('#bkKv').textContent='×'+k.toFixed(1);const base=bkM==='same'?[6,2,4]:[1,8,1];const B=base.map(v=>Math.round(v*k*10)/10);
+  $('#bkOut').innerHTML=`A = ${BN.map((n,i)=>n+' '+BA[i]).join(', ')}  (가상)\nB = ${BN.map((n,i)=>n+' '+B[i]).join(', ')}`;
+  const d=nrm(sub(BA,B)),cs=cosv(BA,B);$('#bkD').textContent=d.toFixed(2);$('#bkC').textContent=cs.toFixed(3);$('#bkA').textContent=degv(BA,B).toFixed(1)+'°';
+  $('#bkMsg').innerHTML=`<div class="res ${bkM==='same'?'g':'y'}">${bkM==='same'?`B는 양만 다를 뿐 비율이 같아 코사인 <b>1</b>. 거리는 ${d.toFixed(2)}로 양에 따라 달라집니다 — <b>취향</b>을 비교한다면 각도가 맞습니다.`:`B는 과자 위주라 코사인이 <b>${cs.toFixed(2)}</b>로 낮습니다. 양을 바꿔도 각도는 그대로, 거리만 출렁입니다.`} 반대로 <b>얼마나 쓰는지</b>가 중요하다면 거리가 맞습니다. 무엇을 비교하고 싶은지가 척도를 정합니다.</div>`;}
+single('[data-bk]','bk',v=>{bkM=v;bkDraw();vib(10);});$('#bkK').oninput=bkDraw;
+
+/* 나의 예 */
+const MK='tasteangle.mine';let mine=[];try{mine=JSON.parse(localStorage.getItem(MK)||'[]');if(!Array.isArray(mine))mine=[];}catch(e){mine=[];}
+const saveM=()=>{try{localStorage.setItem(MK,JSON.stringify(mine));}catch(e){}};
+function drawMine(){$('#mine').innerHTML=mine.length?mine.map((m,i)=>`<div><span>📐 ${esc(m)}</span><button data-d="${i}" aria-label="지우기">✕</button></div>`).join(''):'<p class="note">많이·적게가 중요한가, 어느 쪽을 향하는가가 중요한가 — 비교하고 싶은 것이 척도를 정합니다.</p>';
+  $$('#mine button').forEach(b=>b.onclick=()=>{mine.splice(+b.dataset.d,1);saveM();drawMine();});}
+$('#myAdd').onclick=()=>{const v=$('#myIn').value.trim();if(!v)return;mine.unshift(v);mine=mine.slice(0,30);saveM();$('#myIn').value='';drawMine();toast('사례 기록!');};
+$('#myIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#myAdd').click();});
+
+/* 탭 */
+function redraw(){if(!$('#tab-t1').hidden){hkDraw();dtDraw();ucDraw();}if(!$('#tab-t2').hidden){qzDraw();pyDraw();ocDraw();}if(!$('#tab-t3').hidden){gsDraw();obDraw();}if(!$('#tab-t4').hidden){pjDraw();lsDraw();bkDraw();}}
+function show(t){$$('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));['t1','t2','t3','t4'].forEach(k=>$('#tab-'+k).hidden=k!==t);redraw();window.scrollTo(0,0);}
+$$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(redraw,120);});
+drawMine();redraw();
+})();
+</script>
+</body>
+</html>
